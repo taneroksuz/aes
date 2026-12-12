@@ -84,9 +84,9 @@ int compare_blocks(uint8_t *got, uint8_t *expected, int num_bytes, const char *o
 
 int main(int argc, char *argv[])
 {
-    ifstream key_file("./out/key.hex", fstream::in);
-    ifstream data_file("./out/plaintext.hex", fstream::in);
-    ifstream encrypt_file("./out/ciphertext.hex", fstream::in);
+    ifstream key_file("key.hex", fstream::in);
+    ifstream data_file("plaintext.hex", fstream::in);
+    ifstream encrypt_file("ciphertext.hex", fstream::in);
 
     int NK;
     if (atoi(argv[1]) == 128)

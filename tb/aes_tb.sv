@@ -125,8 +125,7 @@ module aes_tb;
     n   = 0;
     fd  = $fopen(filename, "r");
     if (fd == 0) begin
-      $display("FATAL: cannot open %s", filename);
-      $finish;
+      $fatal(1, "cannot open %s", filename);
     end
     while (!$feof(
         fd
@@ -166,8 +165,7 @@ module aes_tb;
     blk = '0;
     fd = $fopen(filename, "r");
     if (fd == 0) begin
-      $display("FATAL: cannot open %s", filename);
-      $finish;
+      $fatal(1, "cannot open %s", filename);
     end
     while (!$feof(
         fd
@@ -222,8 +220,7 @@ module aes_tb;
       @(posedge clk);
       wd++;
       if (wd > WATCHDOG) begin
-        $display("FATAL: watchdog expired waiting for ready");
-        $finish;
+        $fatal(1, "watchdog expired waiting for ready");
       end
     end
     result = data_out_mux;
@@ -251,8 +248,7 @@ module aes_tb;
       $display("INFO: +KEY_BITS not set, defaulting to 128");
 
     if (key_bits_rt != 128 && key_bits_rt != 192 && key_bits_rt != 256) begin
-      $display("FATAL: invalid KEY_BITS=%0d", key_bits_rt);
-      $finish;
+      $fatal(1, "invalid KEY_BITS=%0d", key_bits_rt);
     end
 
     $display("=============================================");
@@ -264,8 +260,10 @@ module aes_tb;
     read_block_file("ciphertext.hex", ct_blocks, num_ct);
 
     if (num_pt != num_ct) begin
-      $display("FATAL: block count mismatch PT=%0d CT=%0d", num_pt, num_ct);
-      $finish;
+      $fatal(1, "block count mismatch PT=%0d CT=%0d", num_pt, num_ct);
+    end
+    if (num_pt > MAX_BLOCKS) begin
+      $fatal(1, "%0d blocks exceed MAX_BLOCKS=%0d", num_pt, MAX_BLOCKS);
     end
     num_blocks = num_pt;
 
@@ -317,7 +315,7 @@ module aes_tb;
     $display("  ENC %0d/%0d passed", pass_enc, num_blocks);
     $display("  DEC %0d/%0d passed", pass_dec, num_blocks);
     if (fail_enc == 0 && fail_dec == 0) $display("  ALL PASSED");
-    else $display("  *** FAILURES: ENC=%0d DEC=%0d ***", fail_enc, fail_dec);
+    else $fatal(1, "FAILURES: ENC=%0d DEC=%0d ***", fail_enc, fail_dec);
     $display("=============================================");
     $finish;
   end
